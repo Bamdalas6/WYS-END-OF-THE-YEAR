@@ -22,7 +22,7 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS and Supabase. Deploys 
 | --- | --- |
 | `SUPABASE_URL` | Your Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service-role or secret key (server-only — never add `NEXT_PUBLIC_`) |
-| `ADMIN_PASSWORD` | The password for admin log-in and for every draw. Use something long and unique. |
+| `ADMIN_PASSWORD` | The admin log-in password. Use something long and unique. |
 | `SESSION_SECRET` | A random string of 32+ characters. Generate one with `openssl rand -hex 32` |
 
 Changing `ADMIN_PASSWORD` automatically logs out every admin session.
@@ -52,7 +52,7 @@ If a variable is missing, the app shows a "Setup required" page listing what to 
 2. Under **Add participants**, enter the number range you handed out (for example 1 to 100) and click **Add numbers**. Add more ranges any time; numbers already registered are skipped.
 3. Optionally set the event name and upload a logo (PNG, JPG, WEBP, GIF or SVG, up to 1 MB).
 4. Click **Presentation mode** for a full-screen view on the projector (press **Esc** or **Exit** to leave).
-5. Click **DRAW WINNER**, type the admin password, and the draw begins.
+5. Click **DRAW WINNER** and the draw begins. (If you are not logged in on that device, it asks you to log in once first.)
 6. The winner is revealed after 10 seconds, added to the winners list and excluded from future draws.
 
 **Using two screens:** any other device with the app open (for example a laptop driving the projector) picks up a new draw within about 3 seconds and plays the same animation, so you can draw from a phone while the projector shows the result.
@@ -66,7 +66,7 @@ If a variable is missing, the app shows a "Setup required" page listing what to 
 - **Secure random selection:** the winner is chosen on the server with Node's `crypto.randomInt`, from the numbers that have not won yet. The rolling numbers on screen are only for show.
 - **No duplicate winners:** the database has a unique constraint on the winning ticket, so a number can never be stored as a winner twice.
 - **No accidental double draws:** each draw is recorded by a Postgres function that holds a lock and checks the number of winners the screen expected. If two draws are started at the same moment (double click, two tabs, two devices), only one succeeds; the other is told to refresh.
-- **Password checked on the server:** the admin password is only ever compared on the server (constant-time). The admin session is a signed, HTTP-only, SameSite=strict cookie that lasts 12 hours. Each draw asks for the password again.
+- **Password checked on the server:** the admin password is only ever compared on the server (constant-time). The admin session is a signed, HTTP-only, SameSite=strict cookie that lasts 12 hours. Only a logged-in admin can start a draw, so visitors who open the link cannot.
 - **Database locked down:** row-level security is on and the public roles have no access to tables or functions; only the server's service key can use them.
 - **Validation:** ranges must be whole numbers from 1 to 1,000,000, at most 10,000 per range and 10,000 participants in total. Logos are checked for type and size.
 
