@@ -13,7 +13,7 @@ const POLL_MS = 3000;
 /** Draws made on another device are animated here too if they are at most this old. */
 const REMOTE_ANIMATE_MAX_AGE_MS = 45_000;
 
-type ModalState = null | { type: "draw" } | { type: "login" } | { type: "reset"; scope: "history" | "all" };
+type ModalState = null | { type: "login"; thenDraw?: boolean } | { type: "reset"; scope: "history" | "all" };
 type Toast = { id: number; kind: "success" | "error"; text: string };
 
 async function api<T>(url: string, body?: unknown): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
@@ -48,6 +48,8 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
   const [modal, setModal] = useState<ModalState>(null);
   const [presenting, setPresenting] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const drawingRef = useRef(false);
 
   const stateRef = useRef(state);
   const phaseRef = useRef<Phase>("idle");
@@ -177,38 +179,43 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
     notify("error", "Your admin session has expired. Please log in again.");
   }, [notify]);
 
-  const performDraw = useCallback(
-    async (password: string): Promise<string | null> => {
-      epoch.current++;
-      const res = await api<DrawResponse>("/api/draw", {
-        password,
-        expectedCount: stateRef.current.draws.length,
-      });
-      if (!res.ok) {
-        if (res.status === 409) void refresh();
-        return res.error;
+  /** Starts a draw. Needs an admin session; no password is asked per draw. */
+  const performDraw = useCallback(async () => {
+    if (drawingRef.current || phaseRef.current === "rolling") return;
+    drawingRef.current = true;
+    setDrawing(true);
+    epoch.current++;
+    const res = await api<DrawResponse>("/api/draw", { expectedCount: stateRef.current.draws.length });
+    drawingRef.current = false;
+    setDrawing(false);
+    if (!res.ok) {
+      if (res.status === 401) {
+        setIsAdmin(false);
+        setModal({ type: "login", thenDraw: true });
+        return;
       }
-      const { draw, pool } = res.data;
-      epoch.current++;
-      lastSeenOrder.current = Math.max(lastSeenOrder.current, draw.drawOrder);
-      setState((s) => ({ ...s, draws: [...s.draws.filter((d) => d.drawOrder !== draw.drawOrder), draw] }));
-      setModal(null);
-      startRoll(draw, pool);
-      return null;
-    },
-    [refresh, startRoll],
-  );
+      if (res.status === 409) void refresh();
+      notify("error", res.error);
+      return;
+    }
+    const { draw, pool } = res.data;
+    epoch.current++;
+    lastSeenOrder.current = Math.max(lastSeenOrder.current, draw.drawOrder);
+    setState((s) => ({ ...s, draws: [...s.draws.filter((d) => d.drawOrder !== draw.drawOrder), draw] }));
+    startRoll(draw, pool);
+  }, [notify, refresh, startRoll]);
 
   const login = useCallback(
-    async (password: string): Promise<string | null> => {
+    async (password: string, thenDraw = false): Promise<string | null> => {
       const res = await api("/api/auth/login", { password });
       if (!res.ok) return res.error;
       setIsAdmin(true);
       setModal(null);
-      notify("success", "Logged in as admin.");
+      if (thenDraw) void performDraw();
+      else notify("success", "Logged in as admin.");
       return null;
     },
-    [notify],
+    [notify, performDraw],
   );
 
   const logout = useCallback(async () => {
@@ -329,8 +336,9 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
   const rolling = phase === "rolling";
 
   const openDraw = () => {
-    if (rolling || eligibleNow === 0) return;
-    setModal({ type: "draw" });
+    if (rolling || drawing || eligibleNow === 0) return;
+    if (isAdmin) void performDraw();
+    else setModal({ type: "login", thenDraw: true });
   };
 
   const stage = (variant: "panel" | "presentation") => (
@@ -344,7 +352,7 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
       eligibleCount={eligibleNow}
       totalCount={total}
       rollKey={rollKey}
-      busy={false}
+      busy={drawing}
       onDraw={openDraw}
     />
   );
@@ -423,8 +431,8 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
               ) : (
                 <div className={`${cardClass} text-sm text-muted`}>
                   <p>
-                    Admin controls (adding numbers, branding and reset) are available after logging in. Drawing a
-                    winner always asks for the admin password.
+                    Log in as admin to draw winners, add numbers, change branding or reset. You only need to log in
+                    once per device.
                   </p>
                   <button
                     type="button"
@@ -490,23 +498,16 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
         </div>
       )}
 
-      {modal?.type === "draw" && (
-        <PasswordModal
-          title="Draw a winner"
-          description={`Enter the admin password to start draw #${state.draws.length + 1}. ${eligibleNow} ${
-            eligibleNow === 1 ? "number is" : "numbers are"
-          } eligible.`}
-          submitLabel="Start draw"
-          onSubmit={performDraw}
-          onClose={() => setModal(null)}
-        />
-      )}
       {modal?.type === "login" && (
         <PasswordModal
           title="Admin log in"
-          description="Log in to add participant numbers, change branding and reset the lottery."
-          submitLabel="Log in"
-          onSubmit={login}
+          description={
+            modal.thenDraw
+              ? "Log in once to run the draw. You won't be asked again on this device for the rest of the event."
+              : "Log in to draw winners, add participant numbers, change branding and reset the lottery."
+          }
+          submitLabel={modal.thenDraw ? "Log in and draw" : "Log in"}
+          onSubmit={(pw) => login(pw, modal.thenDraw)}
           onClose={() => setModal(null)}
         />
       )}
