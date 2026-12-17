@@ -37,8 +37,8 @@
   100% { transform: scale(1); }
 }
 @keyframes glow {
-  0%, 100% { filter: drop-shadow(0 0 18px rgb(192 154 112 / 0.35)); }
-  50% { filter: drop-shadow(0 0 42px rgb(192 154 112 / 0.75)); }
+  0%, 100% { filter: drop-shadow(0 0 14px rgb(192 154 112 / 0.30)); }
+  50% { filter: drop-shadow(0 0 30px rgb(192 154 112 / 0.55)); }
 }
 @keyframes fade-in {
   from { opacity: 0; }
@@ -67,7 +67,7 @@ html {
 }
 
 body {
-  background-color: var(--color-cream);
+  background-color: #ffffff;
   color: var(--color-charcoal);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -75,7 +75,7 @@ body {
 
 /* Gold metallic text used for the big numbers */
 .text-gold-gradient {
-  background-image: linear-gradient(180deg, #f6e7cf 0%, #e3cba8 35%, #c09a70 70%, #a88158 100%);
+  background-image: linear-gradient(180deg, #d4b38c 0%, #c09a70 35%, #a17a4d 70%, #7d5c37 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -83,9 +83,9 @@ body {
 
 .stage-bg {
   background:
-    radial-gradient(120% 80% at 50% 0%, rgb(192 154 112 / 0.22) 0%, transparent 60%),
-    radial-gradient(80% 60% at 50% 110%, rgb(192 154 112 / 0.14) 0%, transparent 70%),
-    var(--color-charcoal);
+    radial-gradient(120% 80% at 50% 0%, rgb(192 154 112 / 0.12) 0%, transparent 60%),
+    radial-gradient(80% 60% at 50% 110%, rgb(192 154 112 / 0.08) 0%, transparent 70%),
+    #ffffff;
 }
 
 /* Rotating gold ring shown while numbers roll */
