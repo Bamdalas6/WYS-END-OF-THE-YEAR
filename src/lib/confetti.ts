@@ -1,6 +1,6 @@
 import confetti from "canvas-confetti";
 
-const COLORS = ["#C09A70", "#E3CBA8", "#FFFFFF", "#F3E6D3", "#8A6740", "#D9B98F"];
+const COLORS = ["#C09A70", "#E3CBA8", "#8A6740", "#D9B98F", "#1E1C1A", "#B08658"];
 const Z = 9999;
 
 /** Multi-stage celebratory confetti: a centre burst, side cannons, then a soft shower. */
