@@ -449,7 +449,7 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
       )}
 
       {presenting && (
-        <div className="stage-bg fixed inset-0 z-40 flex flex-col overflow-hidden px-6 py-6 text-cream sm:px-10">
+        <div className="stage-bg fixed inset-0 z-40 flex flex-col overflow-hidden px-6 py-6 text-charcoal sm:px-10">
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
               {logoUrl && logo("h-[clamp(3rem,8vh,6rem)] max-w-[30vw]")}
@@ -458,7 +458,7 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
             <button
               type="button"
               onClick={exitPresentation}
-              className="flex shrink-0 items-center gap-2 rounded-full bg-cream/10 px-4 py-2 text-sm font-semibold text-cream/80 ring-1 ring-cream/15 hover:bg-cream/20"
+              className="flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-muted ring-1 ring-sand hover:bg-sand"
             >
               <CloseIcon className="size-4" /> Exit
             </button>
@@ -467,15 +467,15 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
           {stage("presentation")}
 
           <div className="mt-4 flex flex-col items-center gap-3">
-            <div className="flex gap-6 text-[clamp(0.8rem,1.6vh,1.1rem)] text-cream/60">
+            <div className="flex gap-6 text-[clamp(0.8rem,1.6vh,1.1rem)] text-muted">
               <span>
-                <b className="text-cream tabular">{total}</b> participants
+                <b className="text-charcoal tabular">{total}</b> participants
               </span>
               <span>
-                <b className="text-cream tabular">{total - visibleWinners}</b> remaining
+                <b className="text-charcoal tabular">{total - visibleWinners}</b> remaining
               </span>
               <span>
-                <b className="text-cream tabular">{visibleWinners}</b> winners
+                <b className="text-charcoal tabular">{visibleWinners}</b> winners
               </span>
             </div>
             {visibleDraws.length > 0 && (
@@ -486,9 +486,9 @@ export default function LotteryApp({ initialState, initialAdmin }: { initialStat
                   .map((d) => (
                     <span
                       key={d.drawOrder}
-                      className="rounded-full bg-cream/8 px-3.5 py-1.5 text-[clamp(0.85rem,1.7vh,1.2rem)] ring-1 ring-gold/25"
+                      className="rounded-full bg-white px-3.5 py-1.5 text-[clamp(0.85rem,1.7vh,1.2rem)] ring-1 ring-gold/25"
                     >
-                      <span className="text-gold-light/70">#{d.drawOrder}</span>{" "}
+                      <span className="text-gold-deep">#{d.drawOrder}</span>{" "}
                       <b className="font-display tabular">{d.ticket}</b>
                     </span>
                   ))}

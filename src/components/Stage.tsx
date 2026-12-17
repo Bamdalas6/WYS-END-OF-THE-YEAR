@@ -83,8 +83,8 @@ export default function Stage({
     <div
       className={
         presentation
-          ? "relative flex w-full flex-1 flex-col items-center justify-center text-cream"
-          : "stage-bg relative overflow-hidden rounded-[2rem] px-5 pt-6 pb-8 text-cream shadow-[0_30px_80px_-30px_rgba(30,28,26,0.65)] ring-1 ring-gold/25 sm:px-10 sm:pt-8"
+          ? "relative flex w-full flex-1 flex-col items-center justify-center text-charcoal"
+          : "stage-bg relative overflow-hidden rounded-[2rem] px-5 pt-6 pb-8 text-charcoal shadow-[0_24px_60px_-30px_rgba(138,103,64,0.35)] ring-1 ring-gold/30 sm:px-10 sm:pt-8"
       }
     >
       {/* Status line */}
@@ -95,7 +95,7 @@ export default function Stage({
           }`}
         />
         <span
-          className={`font-bold tracking-[0.22em] text-gold-light uppercase ${
+          className={`font-bold tracking-[0.22em] text-gold-deep uppercase ${
             presentation ? "text-[clamp(0.9rem,1.8vh,1.4rem)]" : "text-xs sm:text-sm"
           }`}
         >
@@ -106,7 +106,7 @@ export default function Stage({
       {/* Number */}
       <div className={`relative mt-4 flex w-full items-center justify-center ${boxHeight}`}>
         <div
-          className={`pointer-events-none absolute inset-y-0 rounded-[50%] border border-gold/15 ${
+          className={`pointer-events-none absolute inset-y-0 rounded-[50%] border border-gold/30 ${
             presentation ? "inset-x-[12%]" : "inset-x-[4%] sm:inset-x-[10%]"
           }`}
         />
@@ -131,7 +131,7 @@ export default function Stage({
         {revealed && (
           <p
             key={`congrats-${activeDraw.drawOrder}`}
-            className={`animate-rise text-center font-display text-gold-light italic ${
+            className={`animate-rise text-center font-display text-gold-deep italic ${
               presentation ? "text-[clamp(1.4rem,3.5vh,2.6rem)]" : "text-xl sm:text-2xl"
             }`}
             style={{ animationDelay: "500ms" }}
@@ -142,7 +142,7 @@ export default function Stage({
       </div>
 
       {/* Progress */}
-      <div className={`mx-auto mt-3 h-1 w-full overflow-hidden rounded-full bg-cream/10 ${presentation ? "max-w-2xl" : "max-w-md"}`}>
+      <div className={`mx-auto mt-3 h-1 w-full overflow-hidden rounded-full bg-charcoal/10 ${presentation ? "max-w-2xl" : "max-w-md"}`}>
         {rolling && (
           <div
             key={rollKey}
@@ -158,13 +158,13 @@ export default function Stage({
           type="button"
           onClick={onDraw}
           disabled={drawDisabled}
-          className={`rounded-full bg-linear-to-b from-[#dcbf98] to-gold font-extrabold tracking-[0.2em] text-charcoal uppercase shadow-[0_12px_40px_-12px_rgba(192,154,112,0.9)] ring-1 ring-white/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-12px_rgba(192,154,112,1)] focus-visible:ring-4 focus-visible:ring-gold/50 focus-visible:outline-none active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 ${
+          className={`rounded-full bg-linear-to-b from-[#dcbf98] to-gold font-extrabold tracking-[0.2em] text-charcoal uppercase shadow-[0_12px_40px_-12px_rgba(192,154,112,0.9)] ring-1 ring-gold-deep/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-12px_rgba(192,154,112,1)] focus-visible:ring-4 focus-visible:ring-gold/50 focus-visible:outline-none active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 ${
             presentation ? "px-14 py-5 text-[clamp(1rem,2.2vh,1.5rem)]" : "px-10 py-4 text-base sm:px-14 sm:text-lg"
           }`}
         >
           {rolling ? "Drawing…" : busy ? "Please wait…" : "Draw Winner"}
         </button>
-        {hint && <p className="max-w-sm text-center text-sm text-cream/60">{hint}</p>}
+        {hint && <p className="max-w-sm text-center text-sm text-muted">{hint}</p>}
       </div>
     </div>
   );
